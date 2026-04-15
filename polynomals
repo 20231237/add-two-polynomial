@@ -1,0 +1,83 @@
+#include <iostream>
+#include <fstream>
+using namespace std;
+
+// Function to display a polynomial
+void displayPolynomial(int* poly, int order) {
+    bool first = true;
+    for (int i = order; i >= 0; --i) {
+        if (poly[i] != 0) {
+            if (!first) cout << " + ";
+            cout << poly[i] << "x^" << i;
+            first = false;
+        }
+    }
+    if (first) cout << "0";
+    cout << " = 0" << endl;
+}
+
+// Function to add two polynomials
+int* addPolynomials(int* poly1, int order1, int* poly2, int order2, int& resultOrder) {
+    resultOrder = (order1 > order2) ? order1 : order2;
+    int* result = new int[resultOrder + 1](); // Corrected allocation
+    for (int i = 0; i <= order1; i++) result[i] += poly1[i];
+    for (int i = 0; i <= order2; i++) result[i] += poly2[i];
+    return result;
+}
+
+// Function to subtract two polynomials (poly2 - poly1)
+int* subtractPolynomials(int* poly1, int order1, int* poly2, int order2, int& resultOrder) {
+    resultOrder = (order1 > order2) ? order1 : order2;
+    int* result = new int[resultOrder + 1](); // Corrected allocation
+    for (int i = 0; i <= order2; i++) result[i] += poly2[i];
+    for (int i = 0; i <= order1; i++) result[i] -= poly1[i];
+    return result;
+}
+
+int main() {
+    ifstream inputFile("input.txt");
+    if (!inputFile) {
+        cerr << "Error opening input file!" << endl;
+        return 1;
+    }
+
+    int order1, order2;
+
+    // Input first polynomial
+    inputFile >> order1;
+    int* poly1 = new int[order1 + 1];
+    for (int i = 0; i <= order1; i++) inputFile >> poly1[i];
+
+    // Input second polynomial
+    inputFile >> order2;
+    int* poly2 = new int[order2 + 1];
+    for (int i = 0; i <= order2; i++) inputFile >> poly2[i];
+
+    inputFile.close();
+
+    // Display the polynomials
+    cout << "First polynomial: ";
+    displayPolynomial(poly1, order1);
+    cout << "Second polynomial: ";
+    displayPolynomial(poly2, order2);
+
+    // Calculate sum
+    int sumOrder;
+    int* sum = addPolynomials(poly1, order1, poly2, order2, sumOrder);
+    cout << "Sum of polynomials: ";
+    displayPolynomial(sum, sumOrder);
+
+    // Calculate difference
+    int diffOrder;
+    int* diff = subtractPolynomials(poly1, order1, poly2, order2, diffOrder);
+    cout << "Difference of polynomials: ";
+    displayPolynomial(diff, diffOrder);
+
+    // Free dynamically allocated memory
+    delete[] poly1;
+    delete[] poly2;
+    delete[] sum;
+    delete[] diff;
+
+    return 0;
+}
